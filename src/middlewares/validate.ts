@@ -7,7 +7,7 @@ export const validate =
     const resultado = schema.safeParse(req.body);
 
     if (!resultado.success) {
-      res.status(400).json({ error: resultado.error.flatten() });
+      res.status(400).json({ error: resultado.error.issues });
     }
 
     req.body = resultado.data;

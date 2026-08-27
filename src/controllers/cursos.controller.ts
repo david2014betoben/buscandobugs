@@ -7,7 +7,10 @@ import {
   eliminarCurso,
 } from "../models/cursos.model.js";
 import { validate } from "../middlewares/validate.js";
-import { cursoSchema, actualizarCursoSchema } from "../schemas/cursos.schema.js";
+import {
+  cursoSchema,
+  actualizarCursoSchema,
+} from "../schemas/cursos.schema.js";
 
 export const cursosRouter = Router();
 
@@ -24,7 +27,8 @@ cursosRouter.get("/:id", async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const curso = await obtenerCursoPorId(id);
-    if (curso) {
+    if (!curso) {
+      //aqui
       res.status(404).json({ error: "Curso no encontrado" });
       return;
     }
@@ -43,19 +47,23 @@ cursosRouter.post("/", validate(cursoSchema), async (req, res, next) => {
   }
 });
 
-cursosRouter.put("/:id", validate(actualizarCursoSchema), async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
-    const curso = await actualizarCurso(id, req.body);
-    if (!curso) {
-      res.status(404).json({ error: "Curso no encontrado" });
-      return;
+cursosRouter.put(
+  "/:id",
+  validate(actualizarCursoSchema),
+  async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      const curso = await actualizarCurso(id, req.body);
+      if (!curso) {
+        res.status(404).json({ error: "Curso no encontrado" });
+        return;
+      }
+      res.json(curso);
+    } catch (err) {
+      next(err);
     }
-    res.json(curso);
-  } catch (err) {
-    next(err);
-  }
-});
+  },
+);
 
 cursosRouter.delete("/:id", async (req, res, next) => {
   try {
